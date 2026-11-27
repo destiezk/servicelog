@@ -1,0 +1,4 @@
+szerviz.example.com {
+    encode gzip zstd
+    reverse_proxy szerviznaplo:3080
+}

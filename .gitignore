@@ -1,0 +1,19 @@
+# Runtime & persistent data
+data/
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,40 @@
+services:
+  szerviznaplo:
+    build: .
+    container_name: szerviznaplo
+    restart: unless-stopped
+    ports:
+      # Ha külön reverse proxyt (pl. Nginx Proxy Manager / Cloudflare Tunnel / Traefik) használsz,
+      # irányítsd a szerviz.example.com forgalmát a 3080-as portra.
+      - "127.0.0.1:3080:3080"
+    environment:
+      - PORT=3080
+      - APP_URL=https://szerviz.example.com
+      - SESSION_SECRET=${SESSION_SECRET:-csereld-le-egy-hosszu-veletlen-kulcsra}
+      - DATA_DIR=/app/data
+      - REMINDER_CHECK_MINUTES=360
+      - COOKIE_SECURE=true
+    volumes:
+      - ./data:/app/data
+
+  # Opcionális beépített Caddy HTTPS reverse proxy a szerviz.example.com domainhez.
+  # Indítás Caddy-vel (automatikus Let's Encrypt SSL):
+  #   docker compose --profile caddy up -d --build
+  caddy:
+    image: caddy:2-alpine
+    container_name: szerviznaplo-caddy
+    profiles: ["caddy"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - szerviznaplo
+
+volumes:
+  caddy_data:
+  caddy_config:
