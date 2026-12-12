@@ -1,5 +1,7 @@
 # SzervizNapló
 
+🇭🇺 **Magyar** | [🇬🇧 English](README.en.md)
+
 100% magyar és angol nyelvű (HU/EN), önállóan hosztolható (self-hosted), mobilbarát PWA digitális szerviznapló, költségkövető, élő jármű-telemetria monitor és határidő-emlékeztető alkalmazás autókhoz és motorokhoz.
 
 ## Főbb funkciók
