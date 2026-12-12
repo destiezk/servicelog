@@ -1,90 +1,83 @@
 import { api } from '../api.js';
+import { t } from '../i18n.js';
 import {
   esc,
   fmtFt,
   fmtKm,
   fmtDate,
   todayIso,
-  SERVICE_CATEGORIES,
+  getServiceCategories,
   ICONS
 } from '../utils.js';
 
 export function openServiceModal(ctx, existing = null, onSaved = null) {
   const { vehicle, openModal, closeModal, toast } = ctx;
   const isEdit = Boolean(existing);
+  const svcCats = getServiceCategories();
 
-  const catOptions = Object.entries(SERVICE_CATEGORIES)
+  const catOptions = Object.entries(svcCats)
     .map(([k, label]) => `<option value="${k}" ${(existing?.category || 'olajcsere') === k ? 'selected' : ''}>${esc(label)}</option>`)
     .join('');
 
   const html = `
     <form id="service-form" class="field-grid">
       <div class="field field-full">
-        <label for="svc-title">Elvégzett munka / megnevezés *</label>
-        <input id="svc-title" name="title" class="input" required placeholder="pl. Olajcsere + szűrőszett (5W-30)" value="${esc(existing?.title || '')}">
+        <label for="svc-title">${esc(t('svc_f_title'))}</label>
+        <input id="svc-title" name="title" class="input" required value="${esc(existing?.title || '')}">
       </div>
-
       <div class="field">
-        <label for="svc-date">Dátum *</label>
+        <label for="svc-date">${esc(t('svc_f_date'))}</label>
         <input id="svc-date" name="date" type="date" class="input" required value="${esc(existing?.date || todayIso())}">
       </div>
-
       <div class="field">
-        <label for="svc-odo">Km-óra állás *</label>
+        <label for="svc-odo">${esc(t('svc_f_odo'))}</label>
         <input id="svc-odo" name="odometer" type="number" min="0" class="input mono" required value="${esc(existing?.odometer ?? vehicle.current_odometer)}">
       </div>
-
       <div class="field">
-        <label for="svc-cat">Kategória</label>
+        <label for="svc-cat">${esc(t('svc_f_cat'))}</label>
         <select id="svc-cat" name="category" class="select">${catOptions}</select>
       </div>
-
       <div class="field">
-        <label for="svc-shop">Szerviz / műhely / eladó</label>
-        <input id="svc-shop" name="shop_name" class="input" placeholder="pl. Kovács Autószerviz Kft." value="${esc(existing?.shop_name || '')}">
+        <label for="svc-shop">${esc(t('svc_f_shop'))}</label>
+        <input id="svc-shop" name="shop_name" class="input" value="${esc(existing?.shop_name || '')}">
       </div>
-
       <div class="field">
-        <label for="svc-parts">Alkatrészköltség (Ft)</label>
+        <label for="svc-parts">${esc(t('svc_f_parts'))}</label>
         <input id="svc-parts" name="cost_parts" type="number" min="0" class="input mono" value="${esc(existing?.cost_parts ?? 0)}">
       </div>
-
       <div class="field">
-        <label for="svc-labor">Munkadíj (Ft)</label>
+        <label for="svc-labor">${esc(t('svc_f_labor'))}</label>
         <input id="svc-labor" name="cost_labor" type="number" min="0" class="input mono" value="${esc(existing?.cost_labor ?? 0)}">
       </div>
-
       <div class="field field-full">
-        <label for="svc-total">Végösszeg (Ft) – üresen hagyva automatikusan összeadódik</label>
-        <input id="svc-total" name="total_cost" type="number" min="0" class="input mono" placeholder="Alkatrész + Munkadíj" value="${isEdit ? esc(existing.total_cost) : ''}">
+        <label for="svc-total">${esc(t('svc_f_total'))}</label>
+        <input id="svc-total" name="total_cost" type="number" min="0" class="input mono" value="${isEdit ? esc(existing.total_cost) : ''}">
       </div>
-
       <div class="field field-full">
-        <label for="svc-notes">Részletek, cikkszámok, megjegyzés</label>
-        <textarea id="svc-notes" name="notes" class="textarea" placeholder="pl. Castrol Edge 5W-30 5L, Mann szűrők, garancia…">${esc(existing?.notes || '')}</textarea>
+        <label for="svc-notes">${esc(t('svc_f_notes'))}</label>
+        <textarea id="svc-notes" name="notes" class="textarea">${esc(existing?.notes || '')}</textarea>
       </div>
-
       <div class="field field-full">
-        <label for="svc-files">Számlák, munkalapok, fotók csatolása (JPG, PNG, WEBP, PDF)</label>
+        <label for="svc-files">${esc(t('svc_f_files'))}</label>
         <input id="svc-files" name="files" type="file" multiple accept="image/*,.pdf" class="input">
       </div>
     </form>
   `;
 
   openModal({
-    title: isEdit ? 'Szervizbejegyzés szerkesztése' : 'Új szervizbejegyzés rögzítése',
+    title: isEdit ? t('svc_modal_edit') : t('svc_modal_new'),
     bodyHtml: html,
-    submitLabel: isEdit ? 'Módosítások mentése' : 'Szerviz mentése',
+    submitLabel: isEdit ? t('svc_modal_save_edit') : t('svc_modal_save_new'),
     onSubmit: async (modalEl) => {
       const form = modalEl.querySelector('#service-form');
       if (!form.reportValidity()) return false;
       const fd = new FormData(form);
       if (isEdit) {
         await api.updateService(vehicle.id, existing.id, fd);
-        toast('Szervizbejegyzés frissítve.');
+        toast(t('svc_toast_updated'));
       } else {
         await api.createService(vehicle.id, fd);
-        toast('Új szervizbejegyzés mentve.');
+        toast(t('svc_toast_created'));
       }
       closeModal();
       if (onSaved) await onSaved();
@@ -95,6 +88,7 @@ export function openServiceModal(ctx, existing = null, onSaved = null) {
 
 export async function renderServicesPage(container, ctx) {
   const { vehicle, refreshAll, toast } = ctx;
+  const svcCats = getServiceCategories();
   let records = [];
   let filterCat = 'all';
   let searchQ = '';
@@ -110,7 +104,7 @@ export async function renderServicesPage(container, ctx) {
     const filtered = records.filter((r) => {
       if (filterCat !== 'all' && r.category !== filterCat) return false;
       if (searchQ) {
-        const hay = `${r.title} ${r.shop_name} ${r.notes} ${SERVICE_CATEGORIES[r.category] || ''}`.toLowerCase();
+        const hay = `${r.title} ${r.shop_name} ${r.notes} ${svcCats[r.category] || ''}`.toLowerCase();
         if (!hay.includes(searchQ.toLowerCase())) return false;
       }
       return true;
@@ -122,29 +116,29 @@ export async function renderServicesPage(container, ctx) {
     container.innerHTML = `
       <div class="section-head">
         <div>
-          <h2>Szerviz- és alkatrésznapló</h2>
-          <p class="section-sub">${filtered.length} bejegyzés · Szűrt összeg: <strong class="mono">${fmtFt(filteredTotal)}</strong></p>
+          <h2>${esc(t('svc_title'))}</h2>
+          <p class="section-sub">${esc(t('svc_sub', { count: filtered.length }))}<strong class="mono">${fmtFt(filteredTotal)}</strong></p>
         </div>
         ${vehicle.permission !== 'viewer' ? `
-          <button id="svc-new-btn" class="btn btn-primary">${ICONS.plus} Új szerviz rögzítése</button>
+          <button id="svc-new-btn" class="btn btn-primary">${ICONS.plus} ${esc(t('svc_new'))}</button>
         ` : ''}
       </div>
 
       <div class="filter-bar">
-        <input id="svc-search" class="input" type="search" placeholder="Keresés munka, műhely vagy cikkszám szerint…" value="${esc(searchQ)}">
+        <input id="svc-search" class="input" type="search" placeholder="${esc(t('svc_search_ph'))}" value="${esc(searchQ)}">
         <div class="pill-tabs">
-          <button class="pill-tab ${filterCat === 'all' ? 'active' : ''}" data-cat="all">Összes (${records.length})</button>
+          <button class="pill-tab ${filterCat === 'all' ? 'active' : ''}" data-cat="all">${esc(t('svc_all', { count: records.length }))}</button>
           ${usedCats.map((c) => `
-            <button class="pill-tab ${filterCat === c ? 'active' : ''}" data-cat="${esc(c)}">${esc(SERVICE_CATEGORIES[c] || c)}</button>
+            <button class="pill-tab ${filterCat === c ? 'active' : ''}" data-cat="${esc(c)}">${esc(svcCats[c] || c)}</button>
           `).join('')}
         </div>
       </div>
 
       ${filtered.length === 0 ? `
         <div class="empty-state">
-          <h3>Nincs megjeleníthető szervizbejegyzés</h3>
-          <p>Rögzítsd az első olajcserét, fékjavítást vagy műszaki vizsgát, és csatold hozzá a számlát vagy fotót.</p>
-          ${vehicle.permission !== 'viewer' ? `<button id="svc-empty-add" class="btn btn-primary">${ICONS.plus} Első szerviz rögzítése</button>` : ''}
+          <h3>${esc(t('svc_empty_title'))}</h3>
+          <p>${esc(t('svc_empty_desc'))}</p>
+          ${vehicle.permission !== 'viewer' ? `<button id="svc-empty-add" class="btn btn-primary">${ICONS.plus} ${esc(t('svc_empty_add'))}</button>` : ''}
         </div>
       ` : `
         <div class="record-list">
@@ -152,13 +146,13 @@ export async function renderServicesPage(container, ctx) {
             <article class="record-item">
               <div class="record-main">
                 <div class="record-top">
-                  <span class="badge badge-neutral">${esc(SERVICE_CATEGORIES[r.category] || r.category)}</span>
+                  <span class="badge badge-neutral">${esc(svcCats[r.category] || r.category)}</span>
                   <span class="record-title">${esc(r.title)}</span>
                 </div>
                 <div class="record-meta">
                   <span>${fmtDate(r.date)}</span>
                   <span class="mono">${fmtKm(r.odometer)}</span>
-                  ${r.shop_name ? `<span>Műhely: <strong>${esc(r.shop_name)}</strong></span>` : ''}
+                  ${r.shop_name ? `<span>${esc(t('svc_shop'))}: <strong>${esc(r.shop_name)}</strong></span>` : ''}
                 </div>
                 ${r.notes ? `<p class="record-notes">${esc(r.notes)}</p>` : ''}
                 ${r.attachments && r.attachments.length > 0 ? `
@@ -176,13 +170,13 @@ export async function renderServicesPage(container, ctx) {
                 <div>
                   <div class="record-cost">${fmtFt(r.total_cost)}</div>
                   ${(r.cost_parts || r.cost_labor) ? `
-                    <div class="record-cost-sub">Alkatrész: ${fmtFt(r.cost_parts)} · Munka: ${fmtFt(r.cost_labor)}</div>
+                    <div class="record-cost-sub">${esc(t('svc_parts_labor', { parts: fmtFt(r.cost_parts), labor: fmtFt(r.cost_labor) }))}</div>
                   ` : ''}
                 </div>
                 ${vehicle.permission !== 'viewer' ? `
                   <div style="display:flex; gap:6px;">
-                    <button class="btn btn-secondary btn-sm" data-edit="${r.id}">${ICONS.edit} Szerkesztés</button>
-                    <button class="btn btn-ghost btn-sm" data-del="${r.id}" title="Törlés">${ICONS.trash}</button>
+                    <button class="btn btn-secondary btn-sm" data-edit="${r.id}">${ICONS.edit} ${esc(t('edit'))}</button>
+                    <button class="btn btn-ghost btn-sm" data-del="${r.id}" title="${esc(t('delete'))}">${ICONS.trash}</button>
                   </div>
                 ` : ''}
               </div>
@@ -219,9 +213,9 @@ export async function renderServicesPage(container, ctx) {
 
     container.querySelectorAll('[data-del]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Biztosan törlöd ezt a szervizbejegyzést és a csatolt fájljait?')) return;
+        if (!confirm(t('svc_confirm_del'))) return;
         await api.deleteService(vehicle.id, Number(btn.dataset.del));
-        toast('Szervizbejegyzés törölve.');
+        toast(t('svc_toast_deleted'));
         await refreshAll();
       });
     });

@@ -8,6 +8,7 @@ import { registerServiceRoutes } from './routes/services.js';
 import { registerFuelRoutes } from './routes/fuel.js';
 import { registerReminderRoutes } from './routes/reminders.js';
 import { registerStatsAndSettingsRoutes } from './routes/stats.js';
+import { registerTelemetryRoutes } from './routes/telemetry.js';
 import { checkAndNotifyReminders } from './notifications.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -29,6 +30,7 @@ export function createApp() {
   registerFuelRoutes(app);
   registerReminderRoutes(app);
   registerStatsAndSettingsRoutes(app);
+  registerTelemetryRoutes(app);
 
   return app;
 }

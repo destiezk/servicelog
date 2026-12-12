@@ -141,6 +141,27 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_fuel_vehicle_date ON fuel_logs(vehicle_id, odometer DESC);
     CREATE INDEX IF NOT EXISTS idx_reminders_vehicle ON reminders(vehicle_id, status);
     CREATE INDEX IF NOT EXISTS idx_attachments_record ON attachments(record_type, record_id);
+
+    CREATE TABLE IF NOT EXISTS telemetry_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      vehicle_id INTEGER NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+      recorded_at TEXT NOT NULL DEFAULT (datetime('now')),
+      odometer INTEGER DEFAULT NULL,
+      outside_temp REAL DEFAULT NULL,
+      battery_level REAL DEFAULT NULL,
+      electric_range REAL DEFAULT NULL,
+      est_full_range REAL DEFAULT NULL,
+      fuel_level REAL DEFAULT NULL,
+      source TEXT NOT NULL DEFAULT 'homeassistant'
+    );
+    CREATE INDEX IF NOT EXISTS idx_telemetry_vehicle_time ON telemetry_logs(vehicle_id, recorded_at DESC);
+
+    CREATE TABLE IF NOT EXISTS vehicle_live_state (
+      vehicle_id INTEGER PRIMARY KEY REFERENCES vehicles(id) ON DELETE CASCADE,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      recorded_at TEXT DEFAULT NULL,
+      state_json TEXT NOT NULL DEFAULT '{}'
+    );
   `);
 
   const defaultSettings = {
@@ -159,7 +180,13 @@ export function initDatabase() {
     allow_registration: 'true'
   };
 
-  const insertSetting = db.prepare(
+  try {
+    db.exec('ALTER TABLE telemetry_logs ADD COLUMN monthly_mileage REAL DEFAULT NULL');
+  } catch {
+    // column already exists
+  }
+
+    const insertSetting = db.prepare(
     'INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)'
   );
   for (const [k, v] of Object.entries(defaultSettings)) {
@@ -169,6 +196,18 @@ export function initDatabase() {
 
 export function getDataPaths() {
   return { DATA_DIR, UPLOADS_DIR, DB_PATH };
+}
+
+export function getOrCreateTelemetryToken() {
+  if (process.env.TELEMETRY_API_TOKEN && process.env.TELEMETRY_API_TOKEN.trim()) {
+    return process.env.TELEMETRY_API_TOKEN.trim();
+  }
+  let token = getSetting('telemetry_api_token', '');
+  if (!token) {
+    token = crypto.randomBytes(24).toString('hex');
+    setSetting('telemetry_api_token', token);
+  }
+  return token;
 }
 
 export function generateShareToken() {

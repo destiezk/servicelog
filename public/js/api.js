@@ -36,8 +36,10 @@ export const api = {
   addVehicleShare: (id, body) => request(`/api/vehicles/${id}/shares`, { method: 'POST', body }),
   removeVehicleShare: (id, shareId) => request(`/api/vehicles/${id}/shares/${shareId}`, { method: 'DELETE' }),
 
-  // Stats
+  // Stats & Telemetry
   getStats: (id) => request(`/api/vehicles/${id}/stats`),
+  getTelemetry: (id) => request(`/api/vehicles/${id}/telemetry`),
+  getFuelPrices: (refresh = false) => request(`/api/fuel-prices${refresh ? '?refresh=1' : ''}`),
 
   // Services
   getServices: (id) => request(`/api/vehicles/${id}/services`),

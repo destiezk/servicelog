@@ -1,4 +1,4 @@
-const CACHE_NAME = 'szerviznaplo-shell-v3';
+const CACHE_NAME = 'szerviznaplo-shell-v5';
 const SHELL_ASSETS = [
   '/',
   '/styles.css',
@@ -6,6 +6,7 @@ const SHELL_ASSETS = [
   '/manifest.webmanifest',
   '/js/app.js',
   '/js/api.js',
+  '/js/i18n.js',
   '/js/utils.js'
 ];
 

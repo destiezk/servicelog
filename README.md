@@ -1,11 +1,13 @@
 # SzervizNapló
 
-100% magyar nyelvű, önállóan hosztolható (self-hosted), mobilbarát PWA digitális szerviznapló, költségkövető és határidő-emlékeztető alkalmazás autókhoz és motorokhoz.
+100% magyar és angol nyelvű (HU/EN), önállóan hosztolható (self-hosted), mobilbarát PWA digitális szerviznapló, költségkövető, élő jármű-telemetria monitor és határidő-emlékeztető alkalmazás autókhoz és motorokhoz.
 
 ## Főbb funkciók
+- **Kétnyelvű felület (HU / EN)**: egykattintásos nyelvváltás magyar és angol között, világos és sötét témával.
 - **Több jármű és közös autóhasználat**: személyautók, motorok, kishaszongépjárművek, magyar rendszámtábla-jelvény, családtagokkal/partnerekkel megosztható szerkesztői vagy olvasói jogosultság.
+- **Élő monitor és telemetria (Home Assistant / API)**: Bearer-tokenes telemetria végpont külső szenzorokhoz (pl. Home Assistant / OBD / gyártói integráció), automatikus km-óra szinkronizálás, automatikus tankolás-észlelés, külső hőmérséklet szerinti fogyasztási statisztikák.
 - **Szerviz- és alkatrésznapló**: dátum, km-óra, kategória, műhely, alkatrész + munkadíj bontás, számlák/munkalapok/fotók (JPG/PNG/WEBP/PDF) feltöltése.
-- **Tankolás és elektromos töltés**: teletank és részleges tankolás pontos kezelése, automatikus `l/100 km` vagy `kWh/100 km` fogyasztásszámítás, `Ft/km` statisztika, grafikonok.
+- **Tankolás, elektromos töltés és aktuális üzemanyagárak**: teletank és részleges tankolás pontos kezelése, automatikus `l/100 km` vagy `kWh/100 km` fogyasztásszámítás, aktuális magyar átlagos üzemanyagárak lekérése, `Ft/km` statisztika, grafikonok.
 - **Magyar határidő-emlékeztetők**: 1 kattintásos sablonok (műszaki vizsga, éves e-matrica, KGFB, CASCO, olajcsere), km- és időalapú riasztások, automatikus ismétlődés, **e-mail (SMTP)**, **Discord** és **Telegram** értesítések.
 - **Eladási szervizlap**: egykattintásos A4 PDF nyomtatás és publikus, csak olvasható megosztási link (`https://szerviz.example.com/megosztas/<token>`) kilométeróra-igazoló görbével.
 - **Nulla külső függőség**: tiszta Node.js 22+ + beépített SQLite (`node:sqlite`) és beépített SMTP kliens — másodpercek alatt elindul Dockerben vagy natív `systemd` szolgáltatásként, és a teljes adatbázis + csatolmányok egyetlen `./data` mappában menthetők.
