@@ -1,5 +1,11 @@
 # SzervizNapló
 
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![PWA](https://img.shields.io/badge/App-PWA%20(HU%2FEN)-18181B)
+![License](https://img.shields.io/badge/License-MIT-10B981)
+
 [🇭🇺 Magyar](README.md) | 🇬🇧 **English**
 
 A self-hosted, mobile-friendly PWA digital vehicle service log, expense tracker, live vehicle telemetry monitor, and maintenance reminder app for cars, motorcycles, and vans — fully bilingual (Hungarian / English).
