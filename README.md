@@ -1,75 +1,87 @@
-# SzervizNapló
+# ServiceLog
 
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![PWA](https://img.shields.io/badge/App-PWA%20(HU%2FEN)-18181B)
+![PWA](https://img.shields.io/badge/App-PWA%20(EN%2FHU)-18181B)
 ![License](https://img.shields.io/badge/License-MIT-10B981)
 
-🇭🇺 **Magyar** | [🇬🇧 English](README.en.md)
+🇬🇧 **English** | [🇭🇺 Magyar](README.hu.md)
 
-100% magyar és angol nyelvű (HU/EN), önállóan hosztolható (self-hosted), mobilbarát PWA digitális szerviznapló, költségkövető, élő jármű-telemetria monitor és határidő-emlékeztető alkalmazás autókhoz és motorokhoz.
-
-## Főbb funkciók
-- **Kétnyelvű felület (HU / EN)**: egykattintásos nyelvváltás magyar és angol között, világos és sötét témával.
-- **Több jármű és közös autóhasználat**: személyautók, motorok, kishaszongépjárművek, magyar rendszámtábla-jelvény, családtagokkal/partnerekkel megosztható szerkesztői vagy olvasói jogosultság.
-- **Élő monitor és telemetria (Home Assistant / API)**: Bearer-tokenes telemetria végpont külső szenzorokhoz (pl. Home Assistant / OBD / gyártói integráció), automatikus km-óra szinkronizálás, automatikus tankolás-észlelés, külső hőmérséklet szerinti fogyasztási statisztikák.
-- **Szerviz- és alkatrésznapló**: dátum, km-óra, kategória, műhely, alkatrész + munkadíj bontás, számlák/munkalapok/fotók (JPG/PNG/WEBP/PDF) feltöltése.
-- **Tankolás, elektromos töltés és aktuális üzemanyagárak**: teletank és részleges tankolás pontos kezelése, automatikus `l/100 km` vagy `kWh/100 km` fogyasztásszámítás, aktuális magyar átlagos üzemanyagárak lekérése, `Ft/km` statisztika, grafikonok.
-- **Magyar határidő-emlékeztetők**: 1 kattintásos sablonok (műszaki vizsga, éves e-matrica, KGFB, CASCO, olajcsere), km- és időalapú riasztások, automatikus ismétlődés, **e-mail (SMTP)**, **Discord** és **Telegram** értesítések.
-- **Eladási szervizlap**: egykattintásos A4 PDF nyomtatás és publikus, csak olvasható megosztási link (`https://szerviz.example.com/megosztas/<token>`) kilométeróra-igazoló görbével.
-- **Nulla külső függőség**: tiszta Node.js 22+ + beépített SQLite (`node:sqlite`) és beépített SMTP kliens — másodpercek alatt elindul Dockerben vagy natív `systemd` szolgáltatásként, és a teljes adatbázis + csatolmányok egyetlen `./data` mappában menthetők.
+A self-hosted, mobile-friendly PWA digital vehicle service log, expense tracker, live vehicle telemetry monitor, and maintenance reminder app for cars, motorcycles, and vans — fully bilingual (English / Hungarian, formerly *SzervizNapló*).
 
 ---
 
-## Gyors indítás (Docker Compose)
+## Key Features
 
-1. Állíts be egy **A** (vagy AAAA) DNS rekordot a saját domainedre (pl. `szerviz.example.com`).
-2. Készítsd el a `.env` fájlt:
+- **Bilingual UI (EN / HU):** One-click language switching between English and Hungarian, with light and dark themes.
+- **Multi-Vehicle & Shared Garage:** Manage cars, motorcycles, and light commercial vehicles with license plate badges and shareable editor/viewer access for family members or partners.
+- **Live Monitor & Telemetry (Home Assistant / API):** Bearer-token telemetry ingestion endpoint for external sensors (e.g., Home Assistant, OBD, or manufacturer integrations), automatic odometer sync, automatic refuel detection, and consumption breakdown by outside temperature.
+- **Service & Maintenance Log:** Track date, odometer reading, category, workshop, parts + labor cost breakdown, and attach invoices, work orders, or photos (`JPG`/`PNG`/`WEBP`/`PDF`).
+- **Fuel, EV Charging & Live Fuel Prices:** Accurate full and partial fill-up handling, automatic `l/100 km` or `kWh/100 km` consumption calculation, automatic Hungarian average fuel price fetching, cost-per-km statistics, and charts.
+- **Maintenance & Deadline Reminders:** One-click templates (MOT/technical inspection, annual vignette, insurance, oil change), mileage- and date-based alerts, automatic recurrence, and **Email (SMTP)**, **Discord**, and **Telegram** notifications.
+- **Sale Service Sheet:** One-click A4 PDF print view and a public, read-only shareable link (`https://servicelog.example.com/megosztas/<token>`) with an odometer verification chart.
+- **Zero External Dependencies:** Pure Node.js 22+ with built-in SQLite (`node:sqlite`) and a built-in SMTP client — starts in seconds with Docker or native `systemd`, and all database + attachment data lives in a single `./data` directory.
+
+---
+
+## Quick Start (Docker Compose)
+
+1. Clone the repository and point an **A** (or AAAA) DNS record for your domain (e.g., `servicelog.example.com`) to your server's IP address:
+   ```bash
+   git clone https://github.com/destiezk/servicelog.git
+   cd servicelog
+   ```
+2. Create the `.env` file:
    ```bash
    cp .env.example .env
-   # Generálj egy biztonságos SESSION_SECRET kulcsot:
+   # Generate a secure SESSION_SECRET:
    openssl rand -hex 32
    ```
-   Írd be a generált kulcsot a `.env` fájl `SESSION_SECRET=` sorába, és állítsd be az `APP_URL=` értéket a saját domainedre.
+   Set `SESSION_SECRET=` to the generated key and update `APP_URL=` to your domain.
 
-3. **A) Beépített Caddy HTTPS reverse proxy-val (automatikus Let's Encrypt SSL):**
-   Cseréld le a `Caddyfile`-ban a `szerviz.example.com` címet a saját domainedre, majd:
+3. **Option A — Built-in Caddy HTTPS reverse proxy (automatic Let's Encrypt SSL):**
+   Replace the domain in [`Caddyfile`](Caddyfile) with your own, then run:
    ```bash
    docker compose --profile caddy up -d --build
    ```
 
-4. **B) Meglévő reverse proxy (Nginx / Nginx Proxy Manager / Traefik / Cloudflare Tunnel) mögött:**
+4. **Option B — Behind an existing reverse proxy (Nginx / Nginx Proxy Manager / Traefik / Cloudflare Tunnel):**
    ```bash
    docker compose up -d --build
    ```
-   Majd irányítsd a reverse proxyd a `http://127.0.0.1:3080` címre (példa: `nginx.szerviz.conf.example`).
+   Then forward your reverse proxy to `http://127.0.0.1:3080` (see [`nginx.szerviz.conf.example`](nginx.szerviz.conf.example)).
 
-5. Nyisd meg böngészőben az alkalmazást:
-   - Első indításkor létrehozhatod a saját admin fiókodat (opcionálisan minta garázzsal a gyors kipróbáláshoz).
-   - Telefonon (iOS Safari / Android Chrome) válaszd a **Hozzáadás a főképernyőhöz** opciót a natív app élményhez!
+5. Open the app in your browser:
+   - On first launch, create your admin account (optionally with a sample garage to explore right away).
+   - On mobile (iOS Safari / Android Chrome), choose **Add to Home Screen** for a native PWA experience.
 
-## Indítás Docker nélkül (Node.js 22.13+)
+---
+
+## Running Without Docker (Node.js 22.13+)
 
 ```bash
-PORT=3080 APP_URL=https://szerviz.example.com SESSION_SECRET=$(openssl rand -hex 32) npm start
+PORT=3080 APP_URL=https://servicelog.example.com SESSION_SECRET=$(openssl rand -hex 32) npm start
 ```
 
-## Tesztek futtatása
+## Running Tests
 
 ```bash
 npm test
 ```
 
-## Értesítések beállítása (E-mail / Discord / Telegram)
-Admin fiókkal a **Beállítások → Rendszer és értesítések** részben állítható be:
-- **E-mail (SMTP)**: támogatja a `STARTTLS` (587), `SSL/TLS` (465) és titkosítás nélküli (25) kapcsolatokat, `AUTH PLAIN` / `AUTH LOGIN` hitelesítéssel (pl. Gmail esetén `smtp.gmail.com:587` + Google Alkalmazásjelszó).
-- **Discord**: Webhook URL megadásával.
-- **Telegram**: Bot Token és Chat ID megadásával.
+## Notifications (Email / Discord / Telegram)
 
-## Biztonsági mentés
-- A **Beállítások → JSON mentés letöltése** gombbal bármikor exportálhatod az összes adatodat.
-- Szerver oldalon a teljes állapot a `./data/` mappában (`szerviznaplo.db` + `uploads/`) található.
+With an admin account, configure notifications under **Settings → System & Notifications**:
+- **Email (SMTP):** Supports `STARTTLS` (587), `SSL/TLS` (465), and plain (25) connections with `AUTH PLAIN` / `AUTH LOGIN` (e.g., for Gmail use `smtp.gmail.com:587` + a Google App Password).
+- **Discord:** Provide a Discord Webhook URL.
+- **Telegram:** Provide a Bot Token and Chat ID.
 
-## Licenc
-MIT – lásd a [LICENSE](LICENSE) fájlt.
+## Backups
+
+- Export all your data at any time via **Settings → Download JSON Backup**.
+- On the server side, the entire state is stored in `./data/` (`szerviznaplo.db` + `uploads/`).
+
+## License
+
+MIT – see [LICENSE](LICENSE).
